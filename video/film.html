@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@72,700&family=Fredoka:wght@500;700&family=Great+Vibes&display=block">
+<style>body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script src="love.js"></script><script>
+const g = c.getContext("2d"), TOP = 500, BAR = 62, L = LOVE;
+const site = document.createElement("canvas"); site.width = 1080; site.height = 720; const s = site.getContext("2d");
+const tiny = document.createElement("canvas"); tiny.width = 12; tiny.height = 8; const ty = tiny.getContext("2d", { willReadFrequently: true });
+// where the mouse is, in page pixels
+const M = [[0, 760, 640], [.7, 700, 560], [1.55, 560, 340], [2.6, 800, 560], [3.8, 760, 540], [4.3, 640, 420], [5.4, 900, 620], [6.8, 860, 600], [7.2, 560, 380], [8.4, 880, 640], [10.3, 860, 600], [10.9, 600, 300], [12.2, 700, 620], [13.05, 556, 510], [14.6, 640, 600], [15.6, 420, 330], [16, 310, 240],
+  ...Array.from({ length: 35 }, (_, i) => { const p = L.along(L.ZIG, i / 34); return [16.05 + 1.7 * i / 34, 280 + p[0], 190 + p[1]]; }), [18.4, 900, 600], [20.2, 900, 640], [23, 880, 620], [24.45, 552, 420], [25.4, 960, 640], [30, 960, 650], [30.95, 296, 266], [31.4, 296, 370], [31.85, 296, 474], [32.3, 296, 578], [33, 860, 660], [34.2, 556, 400], [35.2, 330, 640], [39, 320, 640]];
+function mouse(t) { let i = 0; while (i < M.length - 2 && M[i + 1][0] < t) i++; const a = M[i], b = M[i + 1]; let k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))); if (!(t > 16.05 && t < 17.75)) k = k * k * (3 - 2 * k); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+const ROWS = ["esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12".split(" "), "` 1 2 3 4 5 6 7 8 9 0 - = del".split(" "), "tab Q W E R T Y U I O P [ ] \\".split(" "), "caps A S D F G H J K L ; ' return".split(" "), "shift Z X C V B N M , . / shift".split(" "), ["fn", "ctrl", "opt", "cmd", "", "cmd", "opt", "<", ">"]];
+const WIDE = { tab: 1.4, caps: 1.7, return: 1.7, shift: 2.2, cmd: 1.25, del: 1.4, "": 5 };
+function keys(col) {
+  let y = TOP + BAR + 720 + 62;
+  ROWS.forEach((r, i) => { const k = i / 5, h = 48 + k * 34, w = 1010 + k * 190, sum = r.reduce((a, x) => a + (WIDE[x] || 1), 0), u = w / sum; let x = 540 - w / 2;
+    for (const n of r) { const q = u * (WIDE[n] || 1); g.fillStyle = "#0b0a0d"; g.beginPath(); g.roundRect(x + 4, y + 4, q - 8, h - 8, 9); g.fill(); g.strokeStyle = `rgba(${col},${.34 - k * .2})`; g.lineWidth = 1.5; g.stroke(); g.fillStyle = `rgba(${col},${.62 - k * .3})`; g.font = `500 ${(n.length > 1 ? 16 : 23) + k * 5}px Fredoka`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, x + q / 2, y + h / 2); x += q; } y += h; });
+}
+function outline(s, x, y, size, col, w = 700) { g.font = `${w} ${size}px Fredoka, "Segoe UI Emoji"`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 12; g.strokeStyle = "#000"; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }
+window.frame = t => {
+  s.setTransform(1, 0, 0, 1, 0, 0); s.globalAlpha = 1; L.draw(s, t); ty.drawImage(site, 0, 0, 12, 8); const d = ty.getImageData(0, 5, 12, 3).data; let q = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) q[k] += d[i + k] / (d.length / 4); const col = q.map(v => Math.round(v * .55 + 105)).join();
+  g.fillStyle = "#000"; g.fillRect(0, 0, 1080, 1920);
+  keys(col); let f = g.createLinearGradient(0, 1282, 0, 1700); f.addColorStop(0, `rgba(${col},.2)`); f.addColorStop(.35, `rgba(${col},.05)`); f.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = f; g.fillRect(0, 1282, 1080, 638);
+  g.fillStyle = "#17151b"; g.fillRect(0, TOP + BAR + 720, 1080, 22); g.fillStyle = "#2c2932"; g.fillRect(0, TOP + BAR + 720, 1080, 3); g.fillStyle = "#09080b"; g.fillRect(0, 1304, 1080, 14);
+  g.fillStyle = "#241a2e"; g.beginPath(); g.roundRect(0, TOP, 1080, BAR + 10, [18, 18, 0, 0]); g.fill(); ["#ff5f57", "#febc2e", "#28c840"].forEach((x, i) => { g.fillStyle = x; g.beginPath(); g.arc(32 + i * 30, TOP + 31, 9, 0, 7); g.fill(); });
+  g.fillStyle = "#3b2d49"; g.beginPath(); g.roundRect(250, TOP + 11, 580, 40, 20); g.fill(); g.fillStyle = "#f3dfe9"; g.font = "500 25px Fredoka"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("localhost:3000/for-you", 540, TOP + 32);
+  g.drawImage(site, 0, TOP + BAR);
+  g.save(); g.beginPath(); g.rect(0, TOP + BAR, 1080, 720); g.clip(); const [x, y] = mouse(t), Y = y + TOP + BAR; let press = 0;
+  for (const k of L.CLICKS) { const l = t - k; if (l > -.08 && l < .12) press = 1; if (l > 0 && l < .5) { g.strokeStyle = `rgba(214,69,106,${.8 * (1 - l / .5)})`; g.lineWidth = 6; g.beginPath(); g.arc(x, Y, 12 + 90 * l, 0, 7); g.stroke(); } }
+  g.translate(x, Y); g.scale(press ? 1.45 : 1.7, press ? 1.45 : 1.7); g.shadowBlur = 8; g.shadowOffsetY = 4; g.shadowColor = "rgba(0,0,0,.4)"; g.beginPath(); [[0, 0], [0, 25], [6, 19.5], [10.5, 29], [15, 27], [10.8, 17.8], [18.5, 17.8]].forEach(p => g.lineTo(...p)); g.closePath(); g.fillStyle = "#111"; g.fill(); g.shadowColor = "transparent"; g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke(); g.restore();
+  outline("POV: your boyfriend", 540, 330, 84, "#ffc83d"); outline("knows how to code 🥹🎀", 540, 428, 84, "#ffc83d");
+  const k = Math.max(0, Math.min(1, (t - 19.6) / .3)); if (k) { g.save(); g.globalAlpha = k; outline("Comment “LOVE”", 540, 1392, 76, "#ffc83d"); outline("and I'll send you the code", 540, 1470, 52, "#5ee08a"); g.restore(); }
+  g.font = "500 28px Fredoka"; g.textAlign = "right"; g.lineWidth = 4; g.strokeStyle = "rgba(90,20,50,.45)"; g.strokeText("@codecratu", 1050, 1258); g.fillStyle = "rgba(255,255,255,.95)"; g.fillText("@codecratu", 1050, 1258);
+};
+window.ready = Promise.all(['700 40px Fraunces', '500 40px Fredoka', '700 40px Fredoka', '400 40px "Great Vibes"', '600 40px Caveat'].map(f => document.fonts.load(f))).then(r => r.map(x => x.length));
+</script></body></html>

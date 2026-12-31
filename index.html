@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>For you</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atma:wght@600&family=Caveat:wght@600&family=Fraunces:opsz,wght@72,700&family=Fredoka:wght@500;700&family=Great+Vibes&display=block">
+<style>
+body{color-scheme:light;margin:0;background:#fbf4ea;overflow:hidden;font:500 17px/1.2 Fredoka,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#hint{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:11px 20px;border-radius:99px;background:#fffaf5;color:#8d2743;box-shadow:0 5px 18px #6e1e3c38;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#hint.on{opacity:1}
+button{position:fixed;right:10px;top:10px;width:46px;height:46px;border:0;border-radius:50%;background:#fffaf5cc;color:#8d2743;padding:12px;cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:3px solid #d6456a;outline-offset:-3px}
+svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.off .wave{display:none}
+</style></head><body>
+<canvas tabindex="0" role="img" aria-label="An animated love letter. Tap or press Enter to go on."></canvas>
+<div id="hint" aria-live="polite"></div>
+<button id="sound" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
+<script src="words.js"></script><script src="love.js"></script><script>
+{
+const c = document.querySelector("canvas"), g = c.getContext("2d"), { LIVE, V, S, PW, PH } = LOVE;
+const hint = document.getElementById("hint"), music = document.getElementById("music"), btn = document.getElementById("sound");
+// the page stops at each time and waits for her
+const STOPS = [[1.5, ""], [4.3, "tap"], [7.15, "tap"], [10.85, "tap the tree"], [13.2, "open the door"], [16, "scratch with your finger", "scratch"], [19.5, "tap for the next one", "pics"], [23.5, "tap"], [24.6, "open the letter"], [26, "tap for the next note", "notes"], [31, "tick them all", "ticks"], [33.6, "one last thing"], [34.3, "tap for your flowers"], [37.5, "one last question"], [39.6, "choose your answer", "answer"]];
+let t = 0, id = 0, n = 0, last = 0, wait = 0, down = null, seen = new Set();
+const stopped = () => n < STOPS.length && t >= STOPS[n][0] - .001;
+function size() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2); c.width = w * d; c.height = h * d; LOVE.layout(w, h); g.setTransform(V.k * d, 0, 0, V.k * d, -V.x0 * V.k * d, -V.y0 * V.k * d); }
+function restart() { t = 0; n = 0; LIVE.scratch = []; LIVE.ticks = []; LIVE.pic = LIVE.note = LIVE.noteAt = LIVE.fire = LIVE.fire2 = 0; seen.clear(); }
+function go(to) { n++; wait = 0; if (to) t = to; }
+const at = e => [e.clientX / V.k + V.x0, e.clientY / V.k + V.y0];
+function play() { if (!btn.classList.contains("off") && music.paused) { music.volume = .6; music.play().catch(() => {}); } }
+function rub(e) { const [x, y] = at(e), p = [x - 280, y - 190]; down.push(p); for (let i = 0; i < 13; i++) for (let j = 0; j < 10; j++) if (Math.hypot(i * 40 + 20 - p[0], j * 40 + 20 - p[1]) < 55) seen.add(i * 10 + j); if (seen.size > 78) { down = null; go(17.7); } }
+c.onpointerdown = e => {
+  play(); if (t >= S.end - .01) return restart(); if (!stopped()) return; const kind = STOPS[n][2];
+  if (kind === "scratch") { down = []; LIVE.scratch.push(down); c.setPointerCapture(e.pointerId); rub(e); }
+  else if (kind === "ticks") { const [x, y] = at(e), i = Math.round((y - 420 + 156) / 104); if (x > 210 && x < 870 && i >= 0 && i < GIFT.gifts.length) tick(i); }
+  else if (kind === "answer") { const y = at(e)[1]; if (y > 540 && y < 750) go(); }
+  else if (kind === "pics") next();
+  else if (kind === "notes") nextNote();
+  else go();
+};
+function nextNote() { if (id < LIVE.noteAt + .7) return; if (LIVE.note < GIFT.notes.length - 1) { LIVE.note++; LIVE.noteAt = id; wait = -1.5; } else go(30.1); }
+function next() { if (LIVE.pic < GIFT.photos.length - 1) { if (id > LIVE.picAt + .6) { LIVE.pic++; LIVE.picAt = id; wait = 0; } } else go(); }
+c.onpointermove = e => { if (down) rub(e); }; c.onpointerup = c.onpointercancel = () => down = null;
+function tick(i) { if (LIVE.ticks[i]) return; LIVE.ticks[i] = id; if (LIVE.ticks.filter(Boolean).length === GIFT.gifts.length) setTimeout(() => go(32.7), 450); }
+c.onkeydown = e => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); play(); if (t >= S.end - .01) return restart(); if (!stopped()) return; const k = STOPS[n][2]; if (k === "scratch") go(17.7); else if (k === "ticks") { const i = GIFT.gifts.findIndex((_, i) => !LIVE.ticks[i]); if (i >= 0) tick(i); } else if (k === "pics") next(); else if (k === "notes") nextNote(); else go(); };
+btn.onclick = () => { btn.classList.toggle("off"); if (btn.classList.contains("off")) music.pause(); else play(); };
+document.onvisibilitychange = () => { if (document.hidden) music.pause(); else if (id && t > 1.7) play(); };
+onresize = size; size();
+window.state = () => ({ t, n, stopped: stopped() });
+const fonts = ['700 40px Fraunces', '500 40px Fredoka', '400 40px "Great Vibes"', '600 40px Caveat'].map(f => document.fonts.load(f)).concat(document.fonts.load('600 40px Atma', 'অ abc'));
+Promise.race([Promise.allSettled(fonts), new Promise(r => setTimeout(r, 4000))]).then(() => requestAnimationFrame(function loop(now) {
+  const d = Math.min(.05, (now - (last || now)) / 1000); last = now; id += d; t = Math.min(t + d, STOPS[n]?.[0] ?? S.end); wait = stopped() || t >= S.end ? wait + d : 0;
+  const say = t >= S.end ? "tap to see it again" : stopped() ? STOPS[n][1] : ""; if (say && wait > .7) { if (hint.textContent !== say) hint.textContent = say; hint.classList.add("on"); } else hint.classList.remove("on");
+  LOVE.draw(g, t, id); requestAnimationFrame(loop);
+}));
+}
+</script></body></html>
