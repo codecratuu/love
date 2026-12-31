@@ -4,6 +4,8 @@
 
 A small love website you can make your own and send to someone. They tap a petal heart, watch a tree grow, open a tiny museum, scratch a gold picture, read your notes, tick their gifts, get a bouquet, and answer one last question.
 
+[Watch the reel on Instagram](https://www.instagram.com/reel/DhnjBcdA2M7/)
+
 It works on phones and computers. Everything is drawn by the code.
 
 ## Make it yours
