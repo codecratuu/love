@@ -1,9 +1,13 @@
-// codecratu: everything personal is in this file. Change the words, keep the quotes and commas.
+// codecratu: everything personal is in this file. Change the words inside the quotes, keep the quotes and commas.
 window.GIFT = {
   start: "Hey you, tap the heart",
-  // Put your own pictures in this folder and list them here. With no pictures, the page shows its own drawing.
-  // photos: [ { file: "us1.jpg", line: "our first trip" }, { file: "us2.jpg", line: "that rainy day" } ],
-  photos: [],
+  // Your pictures: upload them next to this file with the names us1, us2 and us3 (us1.jpg, us2.png ...).
+  // A picture that is not there is skipped. With no pictures, the page shows its own drawing.
+  photos: [
+    { file: "us1", line: "our first trip" },
+    { file: "us2", line: "that rainy day" },
+    { file: "us3", line: "my favourite smile" }
+  ],
   pictureTitle: "Us, under one moon",
   mail: "A letter for you",
   notes: [                                  // one card each, add or remove as many as you like
@@ -17,5 +21,6 @@ window.GIFT = {
   ask: ["One more thing...", "Will you be mine?"],
   answers: ["Yes ❤", "Always yes ❤"],
   mine: "my favourite person",
-  last: "today, tomorrow, always ❤"
+  last: "today, tomorrow, always ❤",
+  reel: ["POV: your boyfriend", "knows how to code 🥹🎀"]   // the two lines on top of the video that reel.html makes
 };

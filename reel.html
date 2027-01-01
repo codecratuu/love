@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Make your reel</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atma:wght@600&family=Caveat:wght@600&family=Fraunces:opsz,wght@72,700&family=Fredoka:wght@500;700&family=Great+Vibes&display=block">
+<style>
+body{margin:0;height:100dvh;background:#120c14;color:#ffe9ef;font:500 17px/1.35 Fredoka,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;box-sizing:border-box}
+canvas{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:18px}
+#bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button,a{font:inherit;font-weight:700;padding:13px 24px;border:0;border-radius:99px;background:#ffc83d;color:#3a1420;text-decoration:none;cursor:pointer}
+button.b{background:#ffffff26;color:#fff}button:disabled{opacity:.5}
+p{margin:0;text-align:center;min-height:1.35em}
+[hidden]{display:none}
+</style></head><body>
+<canvas id="c" width="1080" height="1920" role="img" aria-label="Your reel"></canvas>
+<p id="say" aria-live="polite">Loading...</p>
+<div id="bar"><button id="save" disabled>Save video</button><button id="watch" class="b" disabled>Watch first</button><button id="share" hidden>Share or save to gallery</button><a id="get" hidden>Download again</a></div>
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
+<script>onerror = (m, f, line) => { if (/words\.js/.test(f)) say.textContent = `words.js has a small mistake near line ${line}. Check the quotes and commas there.`; };</script>
+<script src="words.js"></script><script src="love.js"></script><script>
+// codecratu: plays your page on a laptop by itself and saves it as a video. (c) 2027 codecratu. Free for your own gift.
+const g = c.getContext("2d"), TOP = 500, BAR = 62, L = LOVE, LIVE = L.LIVE;
+const site = document.createElement("canvas"); site.width = 1080; site.height = 720; const s = site.getContext("2d");
+const tiny = document.createElement("canvas"); tiny.width = 12; tiny.height = 8; const ty = tiny.getContext("2d", { willReadFrequently: true });
+const ZIG = [[30, 50], [470, 30], [50, 135], [490, 120], [30, 215], [490, 205], [40, 295], [490, 290], [40, 370], [490, 368]];
+const along = k => { const n = ZIG.length - 1, i = Math.min(n - 1, Math.floor(k * n)), f = k * n - i; return [ZIG[i][0] + (ZIG[i + 1][0] - ZIG[i][0]) * f, ZIG[i][1] + (ZIG[i + 1][1] - ZIG[i][1]) * f]; };
+// the plan: [video second, page second]. The page waits where there are more pictures or notes to read.
+let PLAN, M, CLICKS, picAt, noteAt, tickAt, LONG;
+function plan() {
+  PLAN = [[0, 0]]; M = [[0, 760, 640], [.7, 700, 560], [1.55, 560, 340], [2.6, 800, 560], [3.8, 760, 540], [4.3, 640, 420], [5.4, 900, 620], [6.8, 860, 600], [7.2, 560, 380], [8.4, 880, 640], [10.3, 860, 600], [10.9, 600, 300], [12.2, 700, 620], [13.05, 556, 510], [14.6, 640, 600], [15.6, 420, 330], [16, 310, 240], ...Array.from({ length: 35 }, (_, i) => { const p = along(i / 34); return [16.05 + 1.7 * i / 34, 280 + p[0], 190 + p[1]]; }), [18.4, 900, 600]];
+  CLICKS = [1.7, 4.4, 7.3, 11, 13.2, 16]; picAt = [0]; noteAt = []; tickAt = []; let f = 19.5;
+  const to = (v, t) => PLAN.push([v, t]), tap = (v, x, y) => { M.push([v - .15, x, y], [v + .1, x, y], [v + 1, 900, 640]); CLICKS.push(v); };
+  to(f, 19.5); for (let i = 1; i < GIFT.photos.length; i++) { picAt.push(f); tap(f, 560, 400); f += 1.9; } to(f, 19.5);
+  f += 5.1; tap(f, 552, 420); f += 1.4; to(f, 26);                                  // stitches, then the letter
+  GIFT.notes.forEach((n, i) => { noteAt.push(f); if (i) tap(f, 560, 400); f += Math.max(2.4, 1.3 + n.split(" ").length * .17); }); to(f, 26); to(f + .01, 30.1);
+  f += .9; to(f, 31); GIFT.gifts.forEach((_, i) => { f += .45; tickAt.push(f); M.push([f - .05, 296, 266 + i * 104]); CLICKS.push(f); }); f += .5; to(f, 31); to(f + .01, 32.7);
+  f += 1.6; to(f, 34.3); tap(f, 556, 400); f += 5.3; to(f, 39.6); f += .9; to(f, 39.6); M.push([f - .1, 375, 616], [f + .2, 375, 616], [f + 1.2, 200, 690]); CLICKS.push(f); f += 3; to(f, 42.6); LONG = f + 1.4; to(LONG, 42.6);
+}
+const at = f => { let i = 0; while (i < PLAN.length - 2 && PLAN[i + 1][0] <= f) i++; const [a, b] = [PLAN[i], PLAN[i + 1]]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (f - a[0]) / (b[0] - a[0] || 1))); };
+function live(f) {
+  const k = Math.max(0, Math.min(1, (f - 16.05) / 1.7)); LIVE.scratch = k ? [Array.from({ length: Math.ceil(k * 120) + 1 }, (_, i) => along(Math.min(k, i / 120)))] : [];
+  LIVE.pic = Math.max(0, picAt.filter(x => x <= f).length - 1); LIVE.picAt = picAt[LIVE.pic]; LIVE.note = Math.max(0, noteAt.filter(x => x <= f).length - 1); LIVE.noteAt = noteAt[LIVE.note]; tickAt.forEach((x, i) => LIVE.ticks[i] = f >= x ? x : 0);
+}
+function mouse(t) { let i = 0; while (i < M.length - 2 && M[i + 1][0] < t) i++; const a = M[i], b = M[i + 1]; let k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0] || 1))); if (!(t > 16.05 && t < 17.75)) k = k * k * (3 - 2 * k); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+const ROWS = ["esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12".split(" "), "` 1 2 3 4 5 6 7 8 9 0 - = del".split(" "), "tab Q W E R T Y U I O P [ ] \\".split(" "), "caps A S D F G H J K L ; ' return".split(" "), "shift Z X C V B N M , . / shift".split(" "), ["fn", "ctrl", "opt", "cmd", "", "cmd", "opt", "<", ">"]];
+const WIDE = { tab: 1.4, caps: 1.7, return: 1.7, shift: 2.2, cmd: 1.25, del: 1.4, "": 5 };
+function keys(col) {
+  let y = TOP + BAR + 720 + 62;
+  ROWS.forEach((r, i) => { const k = i / 5, h = 48 + k * 34, w = 1010 + k * 190, sum = r.reduce((a, x) => a + (WIDE[x] || 1), 0), u = w / sum; let x = 540 - w / 2;
+    for (const n of r) { const q = u * (WIDE[n] || 1); g.fillStyle = "#0b0a0d"; g.beginPath(); g.roundRect(x + 4, y + 4, q - 8, h - 8, 9); g.fill(); g.strokeStyle = `rgba(${col},${.34 - k * .2})`; g.lineWidth = 1.5; g.stroke(); g.fillStyle = `rgba(${col},${.62 - k * .3})`; g.font = `500 ${(n.length > 1 ? 16 : 23) + k * 5}px Fredoka`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, x + q / 2, y + h / 2); x += q; } y += h; });
+}
+function outline(s, x, y, size, col, w = 700) { while (g.font = `${w} ${size}px Fredoka, Atma, "Segoe UI Emoji"`, g.measureText(s).width > 1000) size -= 2; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 12; g.strokeStyle = "#000"; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }
+window.frame = f => {
+  const t = at(f); live(f);
+  s.setTransform(1, 0, 0, 1, 0, 0); s.globalAlpha = 1; L.draw(s, t, f); ty.drawImage(site, 0, 0, 12, 8); const d = ty.getImageData(0, 5, 12, 3).data; let q = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) q[k] += d[i + k] / (d.length / 4); const col = q.map(v => Math.round(v * .55 + 105)).join();
+  g.fillStyle = "#000"; g.fillRect(0, 0, 1080, 1920);
+  keys(col); let w = g.createLinearGradient(0, 1282, 0, 1700); w.addColorStop(0, `rgba(${col},.2)`); w.addColorStop(.35, `rgba(${col},.05)`); w.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = w; g.fillRect(0, 1282, 1080, 638);
+  g.fillStyle = "#17151b"; g.fillRect(0, TOP + BAR + 720, 1080, 22); g.fillStyle = "#2c2932"; g.fillRect(0, TOP + BAR + 720, 1080, 3); g.fillStyle = "#09080b"; g.fillRect(0, 1304, 1080, 14);
+  g.fillStyle = "#241a2e"; g.beginPath(); g.roundRect(0, TOP, 1080, BAR + 10, [18, 18, 0, 0]); g.fill(); ["#ff5f57", "#febc2e", "#28c840"].forEach((x, i) => { g.fillStyle = x; g.beginPath(); g.arc(32 + i * 30, TOP + 31, 9, 0, 7); g.fill(); });
+  g.fillStyle = "#3b2d49"; g.beginPath(); g.roundRect(250, TOP + 11, 580, 40, 20); g.fill(); g.fillStyle = "#f3dfe9"; g.font = "500 25px Fredoka"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("for-you ❤", 540, TOP + 32);
+  g.drawImage(site, 0, TOP + BAR);
+  g.save(); g.beginPath(); g.rect(0, TOP + BAR, 1080, 720); g.clip(); const [x, y] = mouse(f), Y = y + TOP + BAR; let press = 0;
+  for (const k of CLICKS) { const l = f - k; if (l > -.08 && l < .12) press = 1; if (l > 0 && l < .5) { g.strokeStyle = `rgba(214,69,106,${.8 * (1 - l / .5)})`; g.lineWidth = 6; g.beginPath(); g.arc(x, Y, 12 + 90 * l, 0, 7); g.stroke(); } }
+  g.translate(x, Y); g.scale(press ? 1.45 : 1.7, press ? 1.45 : 1.7); g.shadowBlur = 8; g.shadowOffsetY = 4; g.shadowColor = "rgba(0,0,0,.4)"; g.beginPath(); [[0, 0], [0, 25], [6, 19.5], [10.5, 29], [15, 27], [10.8, 17.8], [18.5, 17.8]].forEach(p => g.lineTo(...p)); g.closePath(); g.fillStyle = "#111"; g.fill(); g.shadowColor = "transparent"; g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke(); g.restore();
+  (GIFT.reel || []).slice(0, 2).forEach((x, i) => outline(x, 540, 330 + i * 98, 84, "#ffc83d"));
+  g.font = "500 28px Fredoka"; g.textAlign = "right"; g.lineWidth = 4; g.strokeStyle = "rgba(90,20,50,.45)"; g.strokeText("code: @codecratu", 1050, 1258); g.fillStyle = "rgba(255,255,255,.95)"; g.fillText("code: @codecratu", 1050, 1258);
+};
+let run = 0, rec = null, file = null, ctx, dest;
+const TYPES = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.42E028,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+function play(record) {
+  const me = ++run; LIVE.fire = LIVE.fire2 = 0; music.currentTime = 0;
+  if (!ctx) { ctx = new AudioContext(); dest = ctx.createMediaStreamDestination(); const src = ctx.createMediaElementSource(music); src.connect(dest); src.connect(ctx.destination); } ctx.resume(); music.volume = .9; music.play();
+  frame(0); share.hidden = get.hidden = true; save.disabled = record; watch.textContent = "Watch first"; let t0 = 0, parts = [];
+  if (record) {
+    const type = TYPES.find(x => MediaRecorder.isTypeSupported(x)), st = new MediaStream([...c.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 9e6 }); rec.ondataavailable = e => parts.push(e.data);
+    rec.onstop = () => { save.disabled = false; if (me !== run) return; const mp4 = type.includes("mp4"); file = new File(parts, mp4 ? "my-love-reel.mp4" : "my-love-reel.webm", { type: type.split(";")[0] }); get.href = URL.createObjectURL(file); get.download = file.name; get.hidden = false; share.hidden = !navigator.canShare?.({ files: [file] }); get.click(); say.textContent = mp4 ? "Done! Your reel is in Downloads." : "Done! If Instagram does not take this file, press Watch first and record your screen."; };
+    rec.start(1000);
+  }
+  requestAnimationFrame(function loop(now) {
+    if (me !== run) { if (record && rec.state !== "inactive") rec.stop(); return; } t0 ||= now; const f = (now - t0) / 1000;
+    if (f < LONG) { frame(f); if (record) say.textContent = `Recording... ${Math.ceil(LONG - f)} seconds left. Keep this page open.`; return requestAnimationFrame(loop); }
+    music.pause(); if (record) { say.textContent = "Saving..."; rec.stop(); } else say.textContent = "Like it? Press Save video.";
+  });
+}
+save.onclick = () => play(true); watch.onclick = () => { say.textContent = ""; play(false); };
+share.onclick = () => navigator.share({ files: [file] }).catch(() => {});
+document.onvisibilitychange = () => { if (document.hidden && rec?.state === "recording") { run++; music.pause(); say.textContent = "Stopped, because the page was closed. Press Save video again."; } };
+const fonts = ['700 40px Fraunces', '500 40px Fredoka', '700 40px Fredoka', '400 40px "Great Vibes"', '600 40px Caveat'].map(f => document.fonts.load(f)).concat(document.fonts.load('600 40px Atma', 'অ abc'));
+window.ready = Promise.race([Promise.allSettled([...fonts, L.PICS]), new Promise(r => setTimeout(r, 8000))]).then(() => { plan(); frame(2.5); save.disabled = watch.disabled = false; say.textContent = location.protocol === "file:" ? "Put the page online first, then open reel.html there." : "Your reel is ready to save. It takes about a minute."; return LONG; });
+</script></body></html>

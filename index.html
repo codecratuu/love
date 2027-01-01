@@ -16,7 +16,10 @@ svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wi
 <div id="hint" aria-live="polite"></div>
 <button id="sound" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 <audio id="music" src="music.mp3" loop preload="auto"></audio>
-<script src="words.js"></script><script src="love.js"></script><script>
+<script>
+// a missing quote or comma in words.js would leave an empty page, so say where it is
+onerror = (m, f, line) => { if (/words\.js/.test(f)) document.body.insertAdjacentHTML("beforeend", `<p style="position:fixed;inset:30% 24px auto;z-index:9;padding:22px;border-radius:18px;background:#fffaf5;color:#8d2743;text-align:center">words.js has a small mistake near line ${line}.<br>Check the quotes " " and commas there.</p>`); };
+</script><script src="words.js"></script><script src="love.js"></script><script>
 {
 const c = document.querySelector("canvas"), g = c.getContext("2d"), { LIVE, V, S, PW, PH } = LOVE;
 const hint = document.getElementById("hint"), music = document.getElementById("music"), btn = document.getElementById("sound");

@@ -298,7 +298,15 @@ function draw(g, t, id = t) {   // each part fades into the next one
   for (let i = 0; i < ORDER.length; i++) { const [n, f] = ORDER[i], a = S[n], b = i < ORDER.length - 1 ? S[ORDER[i + 1][0]] + .35 : 1e9; if (t < a || t >= b) continue; g.save(); if (i) g.globalAlpha = 1; const L = cvL, q = L.getContext("2d"), C = g.canvas; if (L.width !== C.width || L.height !== C.height) { L.width = C.width; L.height = C.height; } if (i && t < a + .35) { q.setTransform(g.getTransform()); q.globalAlpha = 1; f(q, t, id); g.globalAlpha = io(seg(t, a, a + .35)); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(L, 0, 0); } else f(g, t, id); g.restore(); }
 }
 const cvL = cv(8, 8);
-const IM = G.photos.map(p => { const c = cv(PW * 2, PH * 2), im = new Image(); c.getContext("2d").drawImage(art, 0, 0, PW * 2, PH * 2); im.onload = () => { const k = Math.max(c.width / im.width, c.height / im.height); c.getContext("2d").drawImage(im, (c.width - im.width * k) / 2, (c.height - im.height * k) * (p.top ?? .4), im.width * k, im.height * k); }; im.src = p.file; return c; }); if (!IM.length) IM.push(art);
-function frames(g, id) { const i = LIVE.pic, k = i ? io(seg(id, LIVE.picAt, LIVE.picAt + .7)) : 1; g.save(); g.beginPath(); g.rect(280, 190, PW, PH); g.clip(); if (k < 1) g.drawImage(IM[i - 1], 280 - PW * k, 190, PW, PH); g.drawImage(IM[i], 280 + PW * (1 - k), 190, PW, PH); g.restore(); }
-window.LOVE = { draw, layout, V, S, LIVE, PW, PH };
+// pictures: "us1" looks for us1.jpg, us1.jpeg, us1.png and so on. A picture that is not there is skipped.
+const EXT = [".jpg", ".jpeg", ".png", ".webp", ".JPG", ".JPEG", ".PNG"], IM = [];
+G.photos = (G.photos || []).slice();
+const PICS = Promise.all(G.photos.map(p => new Promise(done => {
+  const c = cv(PW * 2, PH * 2), names = /\.\w+$/.test(p.file) ? [p.file] : EXT.map(e => p.file + e), im = new Image(); let i = 0;
+  im.onload = () => { const k = Math.max(c.width / im.width, c.height / im.height); c.getContext("2d").drawImage(im, (c.width - im.width * k) / 2, (c.height - im.height * k) * (p.top ?? .4), im.width * k, im.height * k); done([p, c]); };
+  im.onerror = () => ++i < names.length ? im.src = names[i] : done(null); im.src = names[0];
+}))).then(r => { r = r.filter(Boolean); G.photos.splice(0, 99, ...r.map(x => x[0])); IM.splice(0, 99, ...(r.length ? r.map(x => x[1]) : [art])); });
+IM.push(art);
+function frames(g, id) { const i = LIVE.pic, k = i ? io(seg(id, LIVE.picAt, LIVE.picAt + .7)) : 1; g.save(); g.beginPath(); g.rect(280, 190, PW, PH); g.clip(); if (k < 1) g.drawImage(IM[i - 1], 280 - PW * k, 190, PW, PH); g.drawImage(IM[i] ?? art, 280 + PW * (1 - k), 190, PW, PH); g.restore(); }
+window.LOVE = { draw, layout, V, S, LIVE, PW, PH, PICS };
 })();
