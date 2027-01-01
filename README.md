@@ -8,33 +8,28 @@ A small love website you can make your own and send to someone. They tap a petal
 
 It works on phones and computers. Everything is drawn by the code.
 
-## Make it yours
+## Make it yours in 6 steps
 
-1. On this page press **Code**, then **Download ZIP**, and unzip it.
-2. Open `words.js` in any text editor. Change the notes, the gifts and the last question. Bangla works too.
-3. To use your own pictures, put them in the same folder and add their names under `photos`.
-4. Double-click `index.html` to see it.
+You need only a free GitHub account and a browser. Nothing to install. On a phone, first turn on **Desktop site** in the browser menu (iPhone: **Request Desktop Website**).
 
-## Send it
+1. **Copy it.** Press **Fork** at the top of this page, then **Create fork**. Now you have your own copy.
+2. **Add your pictures.** Rename three pictures to `us1`, `us2` and `us3` (for example `us1.jpg`). In your copy press **Add file**, then **Upload files**, choose the pictures and press **Commit changes**. Fewer pictures are fine too.
+3. **Change the words.** Open `words.js`, press the pencil, and change the words inside the quotes. Keep every quote and comma. Press **Commit changes** twice. Bangla works too.
+4. **Turn it on.** Open **Settings**, then **Pages**. Under **Branch** choose `main` and press **Save**.
+5. **Get your link.** Wait about two minutes and refresh that page. Your link is at the top: `https://yourname.github.io/love/`. Open it yourself first, then send it.
+6. **Save the reel.** Add `reel.html` to the end of your link: `https://yourname.github.io/love/reel.html`. Press **Save video** and keep the page open for about a minute. The video goes to your downloads.
 
-1. Go to [Netlify Drop](https://app.netlify.com/drop) and drag the whole folder onto the page.
-2. It gives you a link. Open it on your own phone first, then send it.
+**Your copy is public.** Anyone can see the pictures and words in it, so use only what you are happy to show, and ask the other person first.
 
-Anyone who has the link can read your words and see your pictures, so do not put anything secret in it.
+## If something does not work
 
-## Make the video
+- **The page is blank or shows a message about `words.js`:** a quote or a comma is missing near the line it names. Put it back and commit again.
+- **Your picture is not there:** check the name. It must be `us1`, not `Us1` or `us 1`. iPhone HEIC pictures do not work, save them as JPG first.
+- **The link says 404:** wait two more minutes, then refresh. Check that **Pages** still says `main`.
+- **Save video does not work:** use Chrome on a computer. Or press **Watch first** and record your screen.
+- **You do not see a change:** wait two minutes after the commit, then refresh.
 
-The `video` folder films the laptop version you saw in the reel. You need [Python](https://www.python.org/downloads/), [ffmpeg](https://ffmpeg.org/download.html) and Google Chrome.
-
-```
-pip install playwright numpy pillow
-cd video
-python film.py part silent.mp4 0 2280
-python sounds.py ../music.mp3 0 sound.wav
-ffmpeg -i silent.mp4 -i sound.wav -c:v copy -c:a aac -shortest love.mp4
-```
-
-The words in the video are inside `video/love.js` and `video/film.html`. The easier way: open your own page and record your screen.
+The `video` folder has the scripts that filmed the first reel. You do not need them.
 
 ## How it is made
 
@@ -49,4 +44,4 @@ The music box tune in `music.mp3` was made with code too, so you can use it free
 
 More reels: [@codecratu on Instagram](https://www.instagram.com/codecratu/)
 
-© 2026 codecratu. Free to use for your own gift. Please do not sell or repost it.
+© 2026-2027 codecratu. Free to use for your own gift. Please do not sell or repost it.
