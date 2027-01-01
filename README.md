@@ -23,6 +23,7 @@ You need only a free GitHub account and a browser. Nothing to install. On a phon
 
 ## If something does not work
 
+- **You took the code before 1 January 2027:** it has no `reel.html`. In your fork press **Sync fork**, then **Update branch**. If it says there is a conflict, save your words somewhere, press **Discard commits**, and do steps 2 and 3 again. If you downloaded the ZIP, start again from step 1, it is easier now.
 - **The page is blank or shows a message about `words.js`:** a quote or a comma is missing near the line it names. Put it back and commit again.
 - **Your picture is not there:** check the name. It must be `us1`, not `Us1` or `us 1`. iPhone HEIC pictures do not work, save them as JPG first.
 - **The link says 404:** wait two more minutes, then refresh. Check that **Pages** still says `main`.
